@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>卡牌构建工具</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <h1>卡牌构建工具</h1>
+        <p class="sub">本地叠图预览：卡框 → 卡图 → 剑；文字叠在最上层。</p>
+      </header>
+
+      <main class="main">
+        <section class="panel" aria-label="编辑">
+          <label class="field">
+            <span>费用</span>
+            <input type="text" id="cost" maxlength="3" value="1" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>卡名</span>
+            <input type="text" id="name" maxlength="20" placeholder="输入卡名" />
+          </label>
+          <label class="field">
+            <span>卡图</span>
+            <input type="file" id="artFile" accept="image/*" />
+          </label>
+          <label class="field field-grow">
+            <span>效果</span>
+            <textarea id="effect" rows="5" placeholder="输入卡牌效果"></textarea>
+          </label>
+          <label class="field">
+            <span>类型</span>
+            <select id="type">
+              <option value="攻击牌">攻击牌</option>
+              <option value="技能牌">技能牌</option>
+              <option value="能力牌">能力牌</option>
+            </select>
+          </label>
+          <div class="actions">
+            <button type="button" id="btnExport" class="btn primary">导出 PNG</button>
+            <button type="button" id="btnClearArt" class="btn">清除卡图</button>
+          </div>
+        </section>
+
+        <section class="preview-wrap" aria-label="预览">
+          <div class="card" id="card">
+            <img class="layer frame" src="assets/frame.png" alt="" width="2400" height="2400" />
+            <div class="art-layer" id="artZone">
+              <img id="artPreview" alt="" hidden />
+            </div>
+            <img class="layer sword" src="assets/sword.png" alt="" width="2400" height="2400" />
+            <div class="layer zones">
+              <div class="zone cost" id="costDisplay">1</div>
+              <div class="zone name" id="nameDisplay"></div>
+              <div class="zone effect" id="effectDisplay"></div>
+              <div class="zone type type-attack" id="typeDisplay">攻击牌</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

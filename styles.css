@@ -1,0 +1,307 @@
+:root {
+  --bg: #1a1510;
+  --panel: #2d2419;
+  --text: #f3e6d4;
+  --muted: #b89f82;
+  --accent: #c9a227;
+  --danger: #8b4a3a;
+
+  /* 与预览 min(92vw,520px) 卡面一致：数值来自浏览器中相对 520×520 的 px */
+  --z-cost-x: 30.3846%;
+  --z-cost-y: 19.2308%;
+  --z-cost-w: 14%;
+  --z-cost-h: 12%;
+
+  --z-name-x: 44.8077%;
+  --z-name-y: 16.5385%;
+  --z-name-w: 33.0769%;
+  --z-name-h: 11%;
+
+  /* 卡图区与 assets/art-mask.png 白区外接矩形一致（2400 卡面坐标：775,692 → 1969,1372） */
+  --z-art-x: 32.2917%;
+  --z-art-y: 28.8333%;
+  --z-art-w: 49.7917%;
+  --z-art-h: 28.375%;
+  --z-art-xf: 0.3229167;
+  --z-art-yf: 0.2883333;
+
+  --z-effect-x: 33.6538%;
+  --z-effect-y: 58.6538%;
+  --z-effect-w: 45.3846%;
+  --z-effect-h: 20.1923%;
+
+  --z-type-x: 42.5385%;
+  --z-type-y: 81.0769%;
+  --z-type-w: 26.7308%;
+  --z-type-h: 6.7308%;
+
+  /* 卡面文字：统一字号 + 白色描边（预览） */
+  --card-font-size: clamp(0.8rem, 3.5cqw, 1.12rem);
+  --card-font-weight: 900;
+  --card-text-stroke: 1.5px #fff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Noto Serif SC", "Microsoft YaHei", serif;
+  background: radial-gradient(ellipse 120% 80% at 50% 0%, #3d3024 0%, var(--bg) 55%);
+  color: var(--text);
+}
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+}
+
+.header h1 {
+  margin: 0 0 0.35rem;
+  font-weight: 900;
+  font-size: 1.65rem;
+  letter-spacing: 0.04em;
+}
+
+.sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) 1fr;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 880px) {
+  .main {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid rgba(201, 162, 39, 0.25);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.field-grow {
+  flex: 1;
+}
+
+.field input[type="text"],
+.field textarea,
+.field select {
+  font: inherit;
+  color: var(--text);
+  background: #1e1812;
+  border: 1px solid rgba(201, 162, 39, 0.2);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  outline: 2px solid rgba(201, 162, 39, 0.45);
+  outline-offset: 1px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.btn {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #3a3028;
+  color: var(--text);
+}
+
+.btn:hover {
+  background: #453a30;
+}
+
+.btn.primary {
+  background: linear-gradient(180deg, #d4b84a, #a88a1f);
+  color: #1a1208;
+  border-color: #e8d060;
+  font-weight: 700;
+}
+
+.btn.primary:hover {
+  filter: brightness(1.05);
+}
+
+.preview-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem;
+}
+
+.card {
+  position: relative;
+  width: min(92vw, 520px);
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
+  filter: drop-shadow(0 12px 40px rgba(0, 0, 0, 0.55));
+  /* size：遮罩用 cqi/cqb 对齐整张卡，仅 inline-size 时块向在部分浏览器中不可靠 */
+  container-type: size;
+  container-name: card;
+}
+
+.card .layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.card .frame {
+  object-fit: contain;
+  z-index: 1;
+}
+
+.card .art-layer {
+  position: absolute;
+  z-index: 2;
+  overflow: visible;
+  left: var(--z-art-x);
+  top: var(--z-art-y);
+  width: var(--z-art-w);
+  height: var(--z-art-h);
+  background: rgba(40, 28, 18, 0.12);
+  /* 卡图遮罩：白显黑隐。方形遮罩=卡面，宽高用同一物理边长，水平/竖直偏移分别用 cqi、cqb 对齐整卡 */
+  -webkit-mask-image: url("assets/art-mask.png");
+  mask-image: url("assets/art-mask.png");
+  -webkit-mask-size: min(100cqi, 100cqb) min(100cqi, 100cqb);
+  mask-size: min(100cqi, 100cqb) min(100cqi, 100cqb);
+  -webkit-mask-position: calc(-100cqi * var(--z-art-xf)) calc(-100cqb * var(--z-art-yf));
+  mask-position: calc(-100cqi * var(--z-art-xf)) calc(-100cqb * var(--z-art-yf));
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-source-type: luminance;
+  mask-mode: luminance;
+}
+
+.card .art-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.card .sword {
+  object-fit: contain;
+  z-index: 3;
+}
+
+.card .zones {
+  z-index: 4;
+  pointer-events: none;
+}
+
+.zone {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.2em 0.35em;
+  overflow: hidden;
+}
+
+/* 费用 / 卡名 / 效果 / 类型：同一字号、白描边 */
+.card .zones > .zone {
+  font-size: var(--card-font-size);
+  font-weight: var(--card-font-weight);
+  -webkit-text-stroke: var(--card-text-stroke);
+  paint-order: stroke fill;
+}
+
+.zone.cost {
+  left: var(--z-cost-x);
+  top: var(--z-cost-y);
+  width: var(--z-cost-w);
+  height: var(--z-cost-h);
+  color: #1a1206;
+  padding-bottom: 0.15em;
+}
+
+.zone.name {
+  left: var(--z-name-x);
+  top: var(--z-name-y);
+  width: var(--z-name-w);
+  height: var(--z-name-h);
+  color: #2a1a0a;
+  text-align: left;
+}
+
+.zone.effect {
+  left: var(--z-effect-x);
+  top: var(--z-effect-y);
+  width: var(--z-effect-w);
+  height: var(--z-effect-h);
+  line-height: 1.3;
+  color: #1e140a;
+  align-items: center;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.zone.type {
+  left: var(--z-type-x);
+  top: var(--z-type-y);
+  width: var(--z-type-w);
+  height: var(--z-type-h);
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.zone.type.type-attack {
+  color: #6b1510;
+}
+
+.zone.type.type-skill {
+  color: #0d4d2f;
+}
+
+.zone.type.type-power {
+  color: #1a2f6b;
+}
