@@ -89,25 +89,40 @@
     return c;
   }
 
-  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-    if (!text) return;
-    const lines = [];
+  /** 单行（无换行符）按宽度折行 */
+  function breakSegmentToLines(ctx, segment, maxWidth) {
+    const out = [];
     let line = "";
-    for (const ch of text) {
+    for (const ch of segment) {
       const test = line + ch;
       if (ctx.measureText(test).width > maxWidth && line) {
-        lines.push(line);
+        out.push(line);
         line = ch;
       } else {
         line = test;
       }
     }
-    if (line) lines.push(line);
-    lines.forEach((l, i) => {
-      const ly = y + i * lineHeight;
-      ctx.strokeText(l, x, ly);
-      ctx.fillText(l, x, ly);
-    });
+    if (line) out.push(line);
+    return out;
+  }
+
+  /** 先按回车分段，再对每段自动折行；空段保留为空行 */
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    if (!text) return;
+    let yy = y;
+    const blocks = text.split(/\r?\n/);
+    for (const block of blocks) {
+      if (block === "") {
+        yy += lineHeight;
+        continue;
+      }
+      const sublines = breakSegmentToLines(ctx, block, maxWidth);
+      for (const l of sublines) {
+        ctx.strokeText(l, x, yy);
+        ctx.fillText(l, x, yy);
+        yy += lineHeight;
+      }
+    }
   }
 
   async function exportPng() {
